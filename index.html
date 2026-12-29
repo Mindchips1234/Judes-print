@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jude's Prints</title>
+<meta name="description" content="Custom and ready-made 3D prints by Jude. Ask for a print or get a rough price.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e6ecf1;--panel:#fff;--ink:#14213a;--soft:#4a5871;--line:#c3ced9;--blue:#2340e0;--print:#f0642f;
+--head:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;text-wrap:balance}
+h1{font-weight:800;font-size:clamp(42px,7.4vw,82px);letter-spacing:-.03em}
+h2{font-weight:800;font-size:clamp(29px,4vw,42px);letter-spacing:-.02em}
+h3{font-weight:600;font-size:22px}
+p{margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--print);outline-offset:3px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+.logo{font:800 23px var(--head);color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+nav{display:flex;gap:0 20px;flex-wrap:wrap}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 0}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;padding-top:36px;padding-bottom:64px}
+.hero p{font-size:20px;color:var(--soft);max-width:31em;margin:22px 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:600 17px var(--body);text-decoration:none;cursor:pointer}
+.btn:hover{background:#172cab;border-color:#172cab}
+.btn.line{background:transparent;color:var(--blue)}
+.btn.line:hover{background:var(--blue);color:#fff}
+#vase{width:100%;max-width:370px;margin:0 auto;display:block}
+#vase .layer{stroke:var(--print);stroke-width:8.4;stroke-linecap:round;transition:stroke .3s}
+@media (prefers-reduced-motion:no-preference){#vase .layer{opacity:0;animation:lay .12s forwards}@keyframes lay{to{opacity:1}}}
+.order{background:var(--ink);color:#fff;padding:72px 0}
+.order .wrap{display:grid;grid-template-columns:1fr 1.45fr;gap:44px;align-items:start}
+.order .lead{color:#c5d0e4;margin-top:16px}
+.chat{background:var(--panel);color:var(--ink);border-radius:14px;overflow:hidden;min-width:0}
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.chat-top b{font-family:var(--head);font-size:19px}
+.chat-top span{color:var(--soft);font-size:15px}
+#log{height:310px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:11px 15px;border-radius:14px;overflow-wrap:anywhere;white-space:pre-line}
+.bot{align-self:flex-start;background:var(--bg);border-bottom-left-radius:3px}
+.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:3px}
+#answer{padding:16px 20px;border-top:1px solid var(--line);min-height:128px}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{min-height:44px;padding:0 17px;border-radius:99px;border:2px solid var(--blue);background:#fff;color:var(--blue);font:600 16px var(--body);cursor:pointer}
+.pill:hover{background:var(--blue);color:#fff}
+.field{display:block;font-weight:600;margin-bottom:12px}
+input[type=text],textarea,select{display:block;width:100%;margin-top:5px;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:400 17px var(--body)}
+.hint{font-size:15px;color:var(--soft);margin-top:10px}
+.err{color:#b3261e;font-weight:600}
+.again{border:0;background:none;color:var(--soft);font:600 15px var(--body);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 20px}
+.price{padding-top:76px;padding-bottom:76px;display:grid;grid-template-columns:1fr 1.45fr;gap:44px;align-items:start}
+.price .lead{color:var(--soft);margin-top:16px}
+.est{background:var(--panel);border-radius:14px;padding:26px;display:grid;grid-template-columns:1fr auto;gap:22px 34px;align-items:end;min-width:0}
+input[type=range]{width:100%;height:32px;accent-color:var(--blue);margin-top:5px;display:block}
+.sum{text-align:right}
+#cost{font:800 60px/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:3.6em}
+.est .foot{grid-column:1/-1}
+.pay{border-top:2px solid var(--ink);padding-top:44px;padding-bottom:80px}
+.pay ol{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.pay li p{margin-top:9px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+footer a{overflow-wrap:anywhere}
+@media (max-width:820px){.hero,.order .wrap,.price,.pay ol{grid-template-columns:1fr}.hero{padding-bottom:48px}#vase{max-width:240px}.order{padding:52px 0}.price{padding-top:52px;padding-bottom:52px;gap:26px}.order .wrap{gap:26px}}
+@media (max-width:520px){.est{grid-template-columns:1fr}.sum{text-align:left}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#top">Jude's Prints</a>
+  <nav aria-label="Main"><a href="#ask">Ask for a print</a><a href="#price">Price</a><a href="#pay">Pay and pick up</a></nav>
+</div></header>
+
+<main id="top">
+<section class="wrap hero">
+  <div>
+    <h1>Tell me what you want printed.</h1>
+    <p>I make custom 3D prints, and I have some already made. Answer a few questions and I'll email you back with a price.</p>
+    <div class="btns"><a class="btn" href="#ask">Ask for a print</a><a class="btn line" href="#price">Get a rough price</a></div>
+  </div>
+  <svg id="vase" viewBox="0 0 320 380" role="img" aria-label="A vase being 3D printed, one layer at a time"></svg>
+</section>
+
+<section class="order" id="ask"><div class="wrap">
+  <div>
+    <h2>Ask for a print</h2>
+    <p class="lead">The chat asks what you're after, then writes the email for you. Nothing is sent until you press Send in your own email.</p>
+  </div>
+  <div class="chat">
+    <div class="chat-top"><b>Print helper</b><span id="progress"></span></div>
+    <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Chat messages"></div>
+    <div id="answer"></div>
+    <button class="again" id="restart" type="button">Start over</button>
+  </div>
+</div></section>
+
+<section class="wrap price" id="price">
+  <div>
+    <h2>Get a rough price</h2>
+    <p class="lead">This goes by how much filament a print uses. If you don't know the grams, skip this and ask in the chat.</p>
+  </div>
+  <div class="est">
+    <div>
+      <label class="field">Filament<select id="filament"></select></label>
+      <label class="field" style="margin:0">Filament used: <span id="gramsText"></span><input id="grams" type="range" min="5" max="250" value="45"></label>
+    </div>
+    <div class="sum"><div id="cost" aria-live="polite"></div><div class="hint">estimate, CAD</div></div>
+    <div class="foot"><button class="btn" id="useEstimate" type="button">Ask for a print like this</button>
+    <p class="hint">Not a final price. I'll confirm the real one by email before I print anything.</p></div>
+  </div>
+</section>
+
+<section class="wrap pay" id="pay">
+  <h2>How to pay and pick up</h2>
+  <ol id="paySteps"></ol>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Jude's Prints</span><a id="mail" href="#ask">Email Jude</a></div></footer>
+<noscript><p class="wrap">Turn on JavaScript to use the chat and price estimate.</p></noscript>
+
+<script>
+/* ============================================================
+   JUDE: EDIT THIS PART. Everything below it can stay as it is.
+   ============================================================ */
+const EMAIL = ["judevanderholst64", "gmail.com"].join("@");
+
+// price = what you paid for the spool in CAD, weight = grams on the spool
+const FILAMENTS = {
+  PLA:  { price: 19.99, weight: 250 },
+  PETG: { price: 28.00, weight: 250 },
+  TPU:  { price: 40.00, weight: 250 }
+};
+const WASTE_PERCENT = 3;
+
+function laborRate(grams) {
+  if (grams <= 20) return 0.15;   // small print
+  if (grams < 50)  return 0.25;   // medium print
+  return 0.30;                    // large print
+}
+
+const PAY_STEPS = [
+  ["Agree on a price", "I'll email you the final price. I don't start printing until you say yes."],
+  ["Pick it up", "I'll email you when it's done and we'll choose a time and place."],
+  ["Pay me directly", "This site doesn't take payments. We'll sort out how you'll pay by email."]
+];
+/* ==================== END OF THE EASY PART ==================== */
+
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+
+/* Contact and payment text */
+$("mail").href = "mailto:" + EMAIL;
+$("mail").textContent = EMAIL;
+PAY_STEPS.forEach(([title, text]) =>
+  $("paySteps").append(el("li", {}, el("h3", { textContent: title }), el("p", { textContent: text }))));
+
+/* The vase, drawn as print layers */
+const LAYERS = 38;
+for (let i = 0; i < LAYERS; i++) {
+  const t = i / (LAYERS - 1);
+  const half = 62 + 58 * Math.sin(t * Math.PI * 1.25 + 0.25) + 22 * t * t;
+  const y = 356 - i * 8.9;
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("class", "layer");
+  line.setAttribute("x1", 160 - half); line.setAttribute("x2", 160 + half);
+  line.setAttribute("y1", y); line.setAttribute("y2", y);
+  line.style.animationDelay = i * 45 + "ms";
+  $("vase").append(line);
+}
+
+/* Price estimate: same math as the Filament Calculator app */
+function estimate(name, grams) {
+  const spool = FILAMENTS[name];
+  const material = grams * (spool.price / spool.weight) * (1 + WASTE_PERCENT / 100);
+  return material * (1 + laborRate(grams));
+}
+Object.keys(FILAMENTS).forEach(name => $("filament").append(el("option", { textContent: name })));
+function currentEstimate() {
+  const name = $("filament").value, grams = Number($("grams").value);
+  return { name, grams, cost: "$" + estimate(name, grams).toFixed(2) };
+}
+function showEstimate() {
+  const e = currentEstimate();
+  $("gramsText").textContent = e.grams + " g";
+  $("cost").textContent = e.cost;
+}
+$("filament").addEventListener("change", showEstimate);
+$("grams").addEventListener("input", showEstimate);
+showEstimate();
+
+/* Chat */
+const START = { key: "Looking for", q: "Hi! What are you looking for?", opts: ["A custom print", "Something you've already made"] };
+const CUSTOM = [
+  { key: "Item", q: "What would you like me to print?", text: "Example: a phone stand" },
+  { key: "3D file", q: "Do you have a 3D file or a link to one?", opts: ["Yes, I have a file", "Yes, I have a link", "No, just an idea"] },
+  { key: "Size", q: "About how big? The most I can print in one piece is 18 cm each way.", opts: ["Fits in my palm", "About hand sized", "Close to 18 cm", "Not sure"] },
+  { key: "Filament", q: "Which filament do you want?", opts: [...Object.keys(FILAMENTS), "Not sure, you pick"] },
+  { key: "Colour", q: "What colour? I'll tell you if I don't have it.", text: "Example: black" },
+  { key: "Needed by", q: "When do you need it?", opts: ["No rush", "Within two weeks", "By a certain date"] }
+];
+const READY = [
+  { key: "Item", q: "Which one do you want? If you're not sure, ask what I have.", text: "Example: the dragon you showed me" },
+  { key: "How many", q: "How many?", opts: ["1", "2", "3 or more"] },
+  { key: "Needed by", q: "When do you need it?", opts: ["No rush", "Within two weeks", "By a certain date"] }
+];
+const DATE_STEP = { key: "Date", q: "What date?", text: "Example: January 20" };
+const LINK_STEP = { key: "Link", q: "Paste the link here.", text: "https://" };
+
+let steps, answers, attached;
+
+function reset(estimateUsed) {
+  steps = estimateUsed ? [START, ...CUSTOM.filter(s => s.key !== "Filament")] : [START];
+  answers = estimateUsed ? ["A custom print"] : [];
+  attached = estimateUsed || null;
+  $("log").textContent = "";
+  if (attached) say("bot", `I've added your estimate: ${attached.name}, ${attached.grams} g, about ${attached.cost}.`);
+  else say("bot", START.q);
+  if (attached) say("bot", steps[1].q);
+  render(false);
+}
+function say(who, text) {
+  $("log").append(el("div", { className: "msg " + who, textContent: text }));
+  $("log").scrollTop = $("log").scrollHeight;
+}
+function choose(value) {
+  const step = steps[answers.length];
+  answers.push(value);
+  say("me", value);
+  if (step === START) steps = [START, ...(value === START.opts[0] ? CUSTOM : READY)];
+  if (value === "By a certain date") steps.splice(answers.length, 0, DATE_STEP);
+  if (value === "Yes, I have a link") steps.splice(answers.length, 0, LINK_STEP);
+  const next = steps[answers.length];
+  say("bot", next ? next.q : "Last thing: what's your name?");
+  render(true);
+}
+function render(focus) {
+  const box = $("answer"), step = steps[answers.length];
+  box.textContent = "";
+  $("progress").textContent = answers.length ? `Question ${answers.length + 1} of ${steps.length + 1}` : "";
+  if (step && step.opts) {
+    box.append(el("div", { className: "pills" }, ...step.opts.map(label => {
+      const b = el("button", { type: "button", className: "pill", textContent: label });
+      b.onclick = () => choose(label);
+      return b;
+    })));
+  } else if (step) {
+    box.append(textForm(step.q, step.text, "Next", choose));
+  } else {
+    box.append(nameForm());
+  }
+  const first = box.querySelector("button,input");
+  if (focus && first) first.focus({ preventScroll: true });
+}
+// Plain buttons, not a <form>: some previews block forms. Enter works too.
+function onSubmit(box, action) {
+  box.querySelector("button").onclick = action;
+  box.querySelector("input").onkeydown = e => {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); action(); }
+  };
+}
+function textForm(label, placeholder, button, done) {
+  const input = el("input", { type: "text", maxLength: 250, placeholder });
+  input.setAttribute("aria-label", label);
+  const error = el("p", { className: "hint err" });
+  error.setAttribute("role", "alert");
+  const form = el("div", {}, input, el("div", { style: "margin-top:10px" }, el("button", { type: "button", className: "btn", textContent: button })), error);
+  onSubmit(form, () => {
+    if (!input.value.trim()) { error.textContent = "Type an answer first."; input.focus(); return; }
+    done(input.value.trim());
+  });
+  return form;
+}
+function nameForm() {
+  const name = el("input", { type: "text", maxLength: 80, autocomplete: "name" });
+  const notes = el("textarea", { rows: 2, maxLength: 500 });
+  const error = el("p", { className: "hint err" });
+  error.setAttribute("role", "alert");
+  const form = el("div", {},
+    el("label", { className: "field" }, "Your name", name),
+    el("label", { className: "field" }, "Anything else? (optional)", notes),
+    el("button", { type: "button", className: "btn", textContent: "Write my email" }), error);
+  onSubmit(form, () => {
+    if (!name.value.trim()) { error.textContent = "Add your name so Jude knows who's asking."; name.focus(); return; }
+    finish(name.value.trim(), notes.value.trim());
+  });
+  return form;
+}
+function finish(name, notes) {
+  const lines = steps.map((s, i) => `${s.key}: ${answers[i]}`);
+  if (attached) lines.push(`Website estimate: ${attached.name}, ${attached.grams} g, about ${attached.cost}`);
+  if (notes) lines.push(`Notes: ${notes}`);
+  const subject = `Print request from ${name}`;
+  const body = `Hi Jude,\n\nI'd like to ask for a print.\n\n${lines.join("\n")}\n\nThanks,\n${name}`;
+  say("me", name);
+  say("bot", `Here's your email:\n\n${body}`);
+  const hasFile = answers.includes("Yes, I have a file");
+  say("bot", "It isn't sent yet. Open it below, " + (hasFile ? "attach your 3D file, " : "") + "then press Send.");
+
+  const enc = encodeURIComponent, crlf = body.replace(/\n/g, "\r\n");
+  const copy = el("button", { type: "button", className: "pill", textContent: "Copy instead" });
+  const status = el("p", { className: "hint", textContent: "If the first button does nothing, use Gmail or copy it." });
+  status.setAttribute("role", "status");
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(`To: ${EMAIL}\nSubject: ${subject}\n\n${body}`);
+      status.textContent = `Copied. Paste it into an email to ${EMAIL}.`;
+    } catch { status.textContent = `Couldn't copy. Select the text in the chat and email it to ${EMAIL}.`; }
+  };
+  $("answer").textContent = "";
+  $("answer").append(el("div", { className: "pills" },
+    el("a", { className: "btn", id: "openMail", textContent: "Open my email app", href: `mailto:${EMAIL}?subject=${enc(subject)}&body=${enc(crlf)}` }),
+    el("a", { className: "btn line", id: "openGmail", textContent: "Open in Gmail", target: "_blank", rel: "noopener",
+      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(EMAIL)}&su=${enc(subject)}&body=${enc(crlf)}` }),
+    copy), status);
+  $("progress").textContent = "Ready to send";
+  $("openMail").focus({ preventScroll: true });
+}
+$("restart").onclick = () => reset();
+$("useEstimate").onclick = () => { reset(currentEstimate()); $("ask").scrollIntoView(); };
+reset();
+</script>
+</body>
+</html>
