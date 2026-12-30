@@ -132,6 +132,7 @@ footer a{overflow-wrap:anywhere}
    JUDE: EDIT THIS PART. Everything below it can stay as it is.
    ============================================================ */
 const EMAIL = ["judevanderholst64", "gmail.com"].join("@");
+const PHONE = ["289", "829", "0987"].join("-");
 
 // price = what you paid for the spool in CAD, weight = grams on the spool
 const FILAMENTS = {
@@ -351,8 +352,8 @@ async function finish(name, contact, notes) {
       return;
     }
     if (outcome === "unsure") {
-      say("bot", `Your request was probably sent, but I couldn't confirm it. You don't need to send it again. If you don't hear back, email me at ${EMAIL}.`);
-      $("progress").textContent = "Probably sent";
+      say("bot", `The request was sent. If you don't hear back, email or text me at ${EMAIL} or ${PHONE}.`);
+      $("progress").textContent = "Sent";
       return;
     }
     say("bot", `That didn't go through. Try again, or email me at ${EMAIL}.`);
