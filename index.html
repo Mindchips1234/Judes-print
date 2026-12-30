@@ -331,37 +331,25 @@ async function finish(name, contact, notes) {
   say("me", name);
   const hasFile = answers.includes("Yes, I have a file");
   const thisChat = steps;
-  $("answer").textContent = "";
-  $("progress").textContent = "Sending";
-  say("bot", "Sending your request...");
-  const sent = await sendToJude(name, contact, subject, body);
-  if (steps !== thisChat) return;   // they pressed Start over
-  if (sent) {
-    say("bot", `Sent! Thanks, ${name}. I'll reply to ${contact}.` + (hasFile ? " I'll ask you for your 3D file when I do." : ""));
-    $("progress").textContent = "Sent";
-    return;
-  }
-  say("bot", `I couldn't confirm that it sent, so please email it instead:\n\n${body}`);
-  say("bot", "Open it below, " + (hasFile ? "attach your 3D file, " : "") + "then press Send.");
-
-  const enc = encodeURIComponent, crlf = body.replace(/\n/g, "\r\n");
-  const copy = el("button", { type: "button", className: "pill", textContent: "Copy instead" });
-  const status = el("p", { className: "hint", textContent: "If the first button does nothing, use Gmail or copy it." });
-  status.setAttribute("role", "status");
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(`To: ${EMAIL}\nSubject: ${subject}\n\n${body}`);
-      status.textContent = `Copied. Paste it into an email to ${EMAIL}.`;
-    } catch { status.textContent = `Couldn't copy. Select the text in the chat and email it to ${EMAIL}.`; }
+  const attempt = async () => {
+    $("answer").textContent = "";
+    $("progress").textContent = "Sending";
+    say("bot", "Sending your request...");
+    const sent = await sendToJude(name, contact, subject, body);
+    if (steps !== thisChat) return;   // they pressed Start over
+    if (sent) {
+      say("bot", `Sent! Thanks, ${name}. I'll reply to ${contact}.` + (hasFile ? " I'll ask you for your 3D file when I do." : ""));
+      $("progress").textContent = "Sent";
+      return;
+    }
+    say("bot", `That didn't go through. Try again, or email me at ${EMAIL}.`);
+    $("progress").textContent = "Not sent";
+    const again = el("button", { type: "button", className: "btn", textContent: "Try again" });
+    again.onclick = attempt;
+    $("answer").append(again);
+    again.focus({ preventScroll: true });
   };
-  $("answer").textContent = "";
-  $("answer").append(el("div", { className: "pills" },
-    el("a", { className: "btn", id: "openMail", textContent: "Open my email app", href: `mailto:${EMAIL}?subject=${enc(subject)}&body=${enc(crlf)}` }),
-    el("a", { className: "btn line", id: "openGmail", textContent: "Open in Gmail", target: "_blank", rel: "noopener",
-      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(EMAIL)}&su=${enc(subject)}&body=${enc(crlf)}` }),
-    copy), status);
-  $("progress").textContent = "Ready to send";
-  $("openMail").focus({ preventScroll: true });
+  await attempt();
 }
 $("restart").onclick = () => reset();
 $("useEstimate").onclick = () => { reset(currentEstimate()); $("ask").scrollIntoView(); };
