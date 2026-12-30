@@ -92,7 +92,7 @@ footer a{overflow-wrap:anywhere}
 <section class="order" id="ask"><div class="wrap">
   <div>
     <h2>Ask for a print</h2>
-    <p class="lead">The chat asks what you're after, then writes the email for you. Nothing is sent until you press Send in your own email.</p>
+    <p class="lead">The chat asks what you're after, then sends your request to me. You don't need an email app.</p>
   </div>
   <div class="chat">
     <div class="chat-top"><b>Print helper</b><span id="progress"></span></div>
@@ -267,9 +267,9 @@ function render(focus) {
 // Plain buttons, not a <form>: some previews block forms. Enter works too.
 function onSubmit(box, action) {
   box.querySelector("button").onclick = action;
-  box.querySelector("input").onkeydown = e => {
+  box.querySelectorAll("input").forEach(input => input.onkeydown = e => {
     if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); action(); }
-  };
+  });
 }
 function textForm(label, placeholder, button, done) {
   const input = el("input", { type: "text", maxLength: 250, placeholder });
@@ -285,29 +285,64 @@ function textForm(label, placeholder, button, done) {
 }
 function nameForm() {
   const name = el("input", { type: "text", maxLength: 80, autocomplete: "name" });
+  const reach = el("input", { type: "text", maxLength: 120 });
   const notes = el("textarea", { rows: 2, maxLength: 500 });
   const error = el("p", { className: "hint err" });
   error.setAttribute("role", "alert");
   const form = el("div", {},
     el("label", { className: "field" }, "Your name", name),
+    el("label", { className: "field" }, "Your email or phone number, so I can reply", reach),
     el("label", { className: "field" }, "Anything else? (optional)", notes),
-    el("button", { type: "button", className: "btn", textContent: "Write my email" }), error);
+    el("button", { type: "button", className: "btn", textContent: "Send to Jude" }), error,
+    el("p", { className: "hint", textContent: "Your request goes to Jude's email through a service called FormSubmit." }));
   onSubmit(form, () => {
     if (!name.value.trim()) { error.textContent = "Add your name so Jude knows who's asking."; name.focus(); return; }
-    finish(name.value.trim(), notes.value.trim());
+    const contact = reach.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(contact) && contact.replace(/\D/g, "").length < 10) {
+      error.textContent = "Add a full email address or phone number."; reach.focus(); return;
+    }
+    finish(name.value.trim(), contact, notes.value.trim());
   });
   return form;
 }
-function finish(name, notes) {
+async function sendToJude(name, contact, subject, body) {
+  const data = { name, contact, request: body, _subject: subject, _template: "box" };
+  if (contact.includes("@")) data.email = contact;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const reply = await fetch("https://formsubmit.co/ajax/" + EMAIL, {
+      method: "POST", signal: stop.signal,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await reply.json();
+    return reply.ok && String(result.success) === "true";
+  } catch { return false; }
+  finally { clearTimeout(timer); }
+}
+async function finish(name, contact, notes) {
   const lines = steps.map((s, i) => `${s.key}: ${answers[i]}`);
   if (attached) lines.push(`Website estimate: ${attached.name}, ${attached.grams} g, about ${attached.cost}`);
   if (notes) lines.push(`Notes: ${notes}`);
+  lines.push(`Reply to: ${contact}`);
   const subject = `Print request from ${name}`;
   const body = `Hi Jude,\n\nI'd like to ask for a print.\n\n${lines.join("\n")}\n\nThanks,\n${name}`;
   say("me", name);
-  say("bot", `Here's your email:\n\n${body}`);
   const hasFile = answers.includes("Yes, I have a file");
-  say("bot", "It isn't sent yet. Open it below, " + (hasFile ? "attach your 3D file, " : "") + "then press Send.");
+  const thisChat = steps;
+  $("answer").textContent = "";
+  $("progress").textContent = "Sending";
+  say("bot", "Sending your request...");
+  const sent = await sendToJude(name, contact, subject, body);
+  if (steps !== thisChat) return;   // they pressed Start over
+  if (sent) {
+    say("bot", `Sent! Thanks, ${name}. I'll reply to ${contact}.` + (hasFile ? " I'll ask you for your 3D file when I do." : ""));
+    $("progress").textContent = "Sent";
+    return;
+  }
+  say("bot", `I couldn't confirm that it sent, so please email it instead:\n\n${body}`);
+  say("bot", "Open it below, " + (hasFile ? "attach your 3D file, " : "") + "then press Send.");
 
   const enc = encodeURIComponent, crlf = body.replace(/\n/g, "\r\n");
   const copy = el("button", { type: "button", className: "pill", textContent: "Copy instead" });
