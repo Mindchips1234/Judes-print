@@ -105,12 +105,12 @@ footer a{overflow-wrap:anywhere}
 <section class="wrap price" id="price">
   <div>
     <h2>Get a rough price</h2>
-    <p class="lead">This goes by how much filament a print uses. If you don't know the grams, skip this and ask in the chat.</p>
+    <p class="lead">This goes by how much filament a print uses. If it takes more than one plate, add up the grams from all of them. If you don't know the grams, skip this and ask in the chat.</p>
   </div>
   <div class="est">
     <div>
       <label class="field">Filament<select id="filament"></select></label>
-      <label class="field" style="margin:0">Filament used: <span id="gramsText"></span><input id="grams" type="range" min="5" max="250" value="45"></label>
+      <label class="field" style="margin:0">Total filament used: <span id="gramsText"></span><input id="grams" type="range" min="5" max="1000" step="5" value="45"></label>
     </div>
     <div class="sum"><div id="cost" aria-live="polite"></div><div class="hint">estimate, CAD</div></div>
     <div class="foot"><button class="btn" id="useEstimate" type="button">Ask for a print like this</button>
@@ -206,7 +206,7 @@ const START = { key: "Looking for", q: "Hi! What are you looking for?", opts: ["
 const CUSTOM = [
   { key: "Item", q: "What would you like me to print?", text: "Example: a phone stand" },
   { key: "3D file", q: "Do you have a 3D file or a link to one?", opts: ["Yes, I have a file", "Yes, I have a link", "No, just an idea"] },
-  { key: "Size", q: "About how big? The most I can print in one piece is 18 cm each way.", opts: ["Fits in my palm", "About hand sized", "Close to 18 cm", "Not sure"] },
+  { key: "Size", q: "About how big? One piece can be up to 18 cm each way. I can make bigger things in parts that go together.", opts: ["Fits in my palm", "About hand sized", "Close to 18 cm", "Bigger, made in parts", "Not sure"] },
   { key: "Filament", q: "Which filament do you want?", opts: [...Object.keys(FILAMENTS), "Not sure, you pick"] },
   { key: "Colour", q: "What colour? I'll tell you if I don't have it.", text: "Example: black" },
   { key: "Needed by", q: "When do you need it?", opts: ["No rush", "Within two weeks", "By a certain date"] }
