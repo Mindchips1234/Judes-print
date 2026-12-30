@@ -305,20 +305,24 @@ function nameForm() {
   });
   return form;
 }
+// Returns "sent", "failed" or "unsure". FormSubmit can take over a minute to
+// answer even though the email went through, so no answer doesn't mean it failed.
 async function sendToJude(name, contact, subject, body) {
   const data = { name, contact, request: body, _subject: subject, _template: "box" };
   if (contact.includes("@")) data.email = contact;
+  if (!navigator.onLine) return "failed";
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), 20000);
+  const timer = setTimeout(() => stop.abort(), 120000);
   try {
     const reply = await fetch("https://formsubmit.co/ajax/" + EMAIL, {
-      method: "POST", signal: stop.signal,
+      method: "POST", signal: stop.signal, keepalive: true,
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(data)
     });
     const result = await reply.json();
-    return reply.ok && String(result.success) === "true";
-  } catch { return false; }
+    if (String(result.success) === "true") return "sent";
+    return String(result.success) === "false" ? "failed" : "unsure";
+  } catch { return "unsure"; }
   finally { clearTimeout(timer); }
 }
 async function finish(name, contact, notes) {
@@ -335,11 +339,20 @@ async function finish(name, contact, notes) {
     $("answer").textContent = "";
     $("progress").textContent = "Sending";
     say("bot", "Sending your request...");
-    const sent = await sendToJude(name, contact, subject, body);
+    const slow = setTimeout(() => {
+      if (steps === thisChat) say("bot", "Still sending. This can take a minute or two, so keep this page open.");
+    }, 8000);
+    const outcome = await sendToJude(name, contact, subject, body);
+    clearTimeout(slow);
     if (steps !== thisChat) return;   // they pressed Start over
-    if (sent) {
+    if (outcome === "sent") {
       say("bot", `Sent! Thanks, ${name}. I'll reply to ${contact}.` + (hasFile ? " I'll ask you for your 3D file when I do." : ""));
       $("progress").textContent = "Sent";
+      return;
+    }
+    if (outcome === "unsure") {
+      say("bot", `Your request was probably sent, but I couldn't confirm it. You don't need to send it again. If you don't hear back, email me at ${EMAIL}.`);
+      $("progress").textContent = "Probably sent";
       return;
     }
     say("bot", `That didn't go through. Try again, or email me at ${EMAIL}.`);
